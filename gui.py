@@ -12,6 +12,7 @@ from email.message import Message
 from urllib.parse import urlparse, unquote
 from PySide6 import QtCore, QtWidgets, QtGui
 import webbrowser
+import ctypes
 
 aula = AulaGet()
 candado = threading.Lock()
@@ -209,6 +210,8 @@ class Window(QtWidgets.QMainWindow):
 
         self.setWindowTitle('AulaGet')
         self.setMinimumHeight(420)
+        self.setWindowIcon(QtGui.QIcon("assets/AulaGet.ico"))
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("AulaGet.app")
 
         layout = QtWidgets.QVBoxLayout()
         sesion = SesionMoodle()
