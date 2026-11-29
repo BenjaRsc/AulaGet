@@ -94,7 +94,6 @@ class Descargador():
         reportar("Preparando descarga...")
         archivos = []
 
-        # Las carpetas se expanden a los archivos que contienen
         for nombre, tipo, link in items:
             try:
                 if (tipo == 'folder'):
@@ -122,7 +121,6 @@ class Descargador():
             if (self.zip != None):
                 self.zip.close()
 
-        # No dejar un zip vacío si todas las descargas fallaron
         if (self.ruta_zip != None and not self.descargados):
             os.remove(self.ruta_zip)
             self.ruta_zip = None
@@ -134,7 +132,6 @@ class Descargador():
         }
 
     def ResolverLink(self, link):
-        # Los enlaces de carpetas ya son directos, el resto se valida con LinkPdf
         if ('pluginfile.php' in link):
             return link
 
@@ -147,7 +144,6 @@ class Descargador():
             r.raise_for_status()
             tipo = r.headers.get('Content-Type', '')
 
-            # Si Moodle devuelve una página en vez de un archivo, no es descargable
             if ('text/html' in tipo):
                 raise Exception("el enlace no apunta a un archivo descargable")
 
@@ -177,7 +173,6 @@ class Descargador():
         nombre = msg.get_filename()
 
         if (nombre):
-            # requests decodifica los headers como latin-1
             try:
                 nombre = nombre.encode('latin-1').decode('utf-8')
             except (UnicodeEncodeError, UnicodeDecodeError):
@@ -232,6 +227,7 @@ class SesionMoodle(QtWidgets.QWidget):
 
         self.titulo = QtWidgets.QLabel("Moodle Session")
         self.sesion = QtWidgets.QLineEdit()
+        self.sesion.setEchoMode(QtWidgets.QLineEdit.EchoMode.Password)
 
         self.button = QtWidgets.QPushButton("Iniciar Sesión")
         self.cursos = Cursos()
@@ -282,7 +278,6 @@ class Cursos(QtWidgets.QWidget):
         self.combo = QtWidgets.QComboBox()
         self.generacion = 0
 
-        # Se crean una sola vez, Mostrar solo los actualiza
         self.layout.addWidget(self.combo)
         self.layout.addWidget(self.tabs)
 
@@ -313,7 +308,6 @@ class Cursos(QtWidgets.QWidget):
     def MostrarSecciones(self, curso):
         self.tabs.clear()
 
-        # Cada petición lleva un número, solo se acepta la más reciente
         self.generacion += 1
         EjecutarWorker(self.ObtenerSecciones, curso, self.generacion,
                        resultado=self.AgregarSecciones, error=MostrarError)
@@ -358,15 +352,12 @@ class Nodo(QtWidgets.QWidget):
         self.check = QtWidgets.QCheckBox("")
         self.check.setEnabled(descargable)
 
-        # La flecha conserva su espacio aunque esté oculta, para alinear las filas
         self.toggle = QtWidgets.QPushButton("▸")
         self.toggle.setObjectName("toggle")
         politica = self.toggle.sizePolicy()
         politica.setRetainSizeWhenHidden(True)
         self.toggle.setSizePolicy(politica)
 
-        # Solo se oculta, nunca se hace show() aquí: el botón aún no tiene padre
-        # y se abriría como una ventana independiente
         if (not expandible):
             self.toggle.hide()
 
@@ -390,7 +381,6 @@ class Nodo(QtWidgets.QWidget):
         layoutH.addWidget(self.botonDescarga)
         self.layout.addLayout(layoutH)
 
-        # Contenido desplegable, se llena la primera vez que se abre
         self.hijos = QtWidgets.QWidget()
         self.layoutHijos = QtWidgets.QVBoxLayout(self.hijos)
         self.layoutHijos.setContentsMargins(28, 0, 0, 0)
@@ -511,7 +501,6 @@ class Seccion(QtWidgets.QWidget):
         layoutH.addWidget(self.comprimir)
         layoutH.addWidget(self.descargar)
 
-        # Los elementos van dentro de un área con scroll
         self.contenedor = QtWidgets.QWidget()
         self.layoutElementos = QtWidgets.QVBoxLayout(self.contenedor)
         self.layoutElementos.setSpacing(2)
@@ -566,7 +555,6 @@ class Seccion(QtWidgets.QWidget):
     def DescargarSeleccionados(self):
         marcados = [c for c, nodo in self.nodos.items() if nodo.check.isChecked()]
 
-        # Si una carpeta está marcada, sus archivos ya van incluidos
         claves = [c for c in marcados if self.nodos[c].padre not in marcados]
 
         if (not claves):
@@ -592,7 +580,6 @@ class Seccion(QtWidgets.QWidget):
         if (len(nodos) == 1):
             nombre_zip = nodos[0].nombre
 
-            # Un archivo suelto no debe quedar como "archivo.pdf.zip"
             if (nodos[0].tipo == 'archivo'):
                 nombre_zip = os.path.splitext(nombre_zip)[0]
         else:
