@@ -18,6 +18,11 @@
 
 AulaGet es una herramienta que se conecta a tu plataforma Moodle [aula.usm.cl](https://aula.usm.cl) usando tu cookie de sesión. Muestra tus cursos y su contenido en una interfaz gráfica clara, facilitando la navegación y descarga de archivos.
 
+# Demo
+
+<img src="assets/Demo.gif" width="500" height="500" />
+
+
 # Instalación
 
 
