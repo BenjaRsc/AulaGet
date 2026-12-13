@@ -20,6 +20,12 @@ pool = QtCore.QThreadPool.globalInstance()
 ajustes = {"destino": os.path.expanduser("~")}
 
 
+def ruta_icono(ruta_relativa):
+    base = getattr(sys, "_MEIPASS", os.path.abspath("."))
+    return os.path.join(base, ruta_relativa)
+
+
+
 class WorkerSignals(QtCore.QObject):
     resultado = QtCore.Signal(object)
     error = QtCore.Signal(str)
@@ -210,8 +216,7 @@ class Window(QtWidgets.QMainWindow):
 
         self.setWindowTitle('AulaGet')
         self.setMinimumHeight(420)
-        self.setWindowIcon(QtGui.QIcon("assets/AulaGet.ico"))
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("AulaGet.app")
+        self.setWindowIcon(QtGui.QIcon(ruta_icono("assets/AulaGet.ico")))
 
         layout = QtWidgets.QVBoxLayout()
         sesion = SesionMoodle()
@@ -620,7 +625,9 @@ class Seccion(QtWidgets.QWidget):
         MostrarError(mensaje)
 
 if __name__ == "__main__":
-    app = QtWidgets.QApplication()
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("aulaget.app")
+    app = QtWidgets.QApplication(sys.argv)
+    app.setWindowIcon(QtGui.QIcon(ruta_icono("assets/AulaGet.ico")))
     app.setStyleSheet(ESTILOS)
 
     window = Window()
